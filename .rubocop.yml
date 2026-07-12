@@ -1,0 +1,53 @@
+AllCops:
+  NewCops: enable
+  TargetRubyVersion: 3.0
+  SuggestExtensions: false
+
+# This codebase consistently uses double-quoted strings (matches the
+# stripe-ruby convention this SDK follows the shape of).
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Style/FrozenStringLiteralComment:
+  EnforcedStyle: always
+
+# Resource/type constructors intentionally take many keyword args to mirror
+# the API's request/response shape 1:1 rather than introducing intermediate
+# option objects.
+Metrics/ParameterLists:
+  Enabled: false
+
+Metrics/MethodLength:
+  Max: 30
+
+Metrics/ClassLength:
+  Max: 150
+
+Metrics/AbcSize:
+  Max: 25
+  # These constructors are flat, repetitive field-by-field mappings from a
+  # JSON hash to typed attr_readers (one assignment per API field) — not
+  # actually complex, just long in a way ABC size penalizes.
+  Exclude:
+    - "lib/asher/types/*.rb"
+
+Metrics/CyclomaticComplexity:
+  # Guard-clause-heavy header parsing (Webhook.parse_signature_header) trips
+  # this while staying easy to read top-to-bottom.
+  Exclude:
+    - "lib/asher/webhook.rb"
+
+Metrics/BlockLength:
+  Exclude:
+    - "spec/**/*.rb"
+
+Layout/LineLength:
+  Max: 120
+
+# Small, focused gem — skip class/module-level YARD-style documentation
+# requirements in favor of the inline comments already present.
+Style/Documentation:
+  Enabled: false
+
+Gemspec/DevelopmentDependencies:
+  Enabled: false
