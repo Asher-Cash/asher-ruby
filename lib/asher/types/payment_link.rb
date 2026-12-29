@@ -7,7 +7,8 @@ module Asher
       attr_reader :id, :slug, :title, :amount, :asset_id, :currency, :is_active,
                   :expires_at, :min_amount, :max_amount, :description, :asset_symbol,
                   :redirect_url, :payment_count, :is_fixed_amount, :is_single_use,
-                  :is_recurring, :source, :total_collected, :created_at
+                  :is_recurring, :source, :total_collected, :created_at,
+                  :product_id, :product_name
 
       def initialize(data)
         data = Util.stringify_keys(data)
@@ -32,6 +33,9 @@ module Asher
         @source = data["source"]
         @total_collected = data["total_collected"]
         @created_at = Util.parse_time(data["created_at"])
+        # The product shown at checkout. nil means your account's default product.
+        @product_id = data["product_id"]
+        @product_name = data["product_name"]
       end
     end
   end

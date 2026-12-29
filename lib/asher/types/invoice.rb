@@ -8,7 +8,8 @@ module Asher
     class Invoice
       attr_reader :id, :notes, :amount, :currency, :status, :due_date, :asset_id,
                   :asset_symbol, :network, :deposit_address, :customer_name,
-                  :invoice_number, :customer_email, :business_name, :created_at
+                  :invoice_number, :customer_email, :business_name, :created_at,
+                  :product_id, :product_name
 
       def initialize(data)
         data = Util.stringify_keys(data)
@@ -28,6 +29,9 @@ module Asher
         @customer_email = data["customer_email"]
         @business_name = data["business_name"]
         @created_at = Util.parse_time(data["created_at"])
+        # The product shown at checkout. nil means your account's default product.
+        @product_id = data["product_id"]
+        @product_name = data["product_name"]
       end
     end
   end

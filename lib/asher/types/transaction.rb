@@ -8,7 +8,8 @@ module Asher
       attr_reader :id, :status, :tx_hash, :amount, :asset_id, :network, :invoice_id,
                   :amount_usd, :fee_amount, :customer_id, :local_amount, :fee_currency,
                   :asset_symbol, :asset_network, :customer_email, :payment_link_id,
-                  :local_currency, :sender_address, :receiver_address, :created_at
+                  :local_currency, :sender_address, :receiver_address, :created_at,
+                  :received_amount, :conversion_rate, :conversion_ngn, :fees
 
       def initialize(data)
         data = Util.stringify_keys(data)
@@ -23,8 +24,7 @@ module Asher
         @amount_usd = data["amount_usd"]
         @fee_amount = data["fee_amount"]
         @customer_id = data["customer_id"]
-        # Currently always nil server-side (a known backend bug) — don't
-        # rely on this field being populated.
+        # Amount in local_currency. nil when no local value was recorded.
         @local_amount = data["local_amount"]
         @fee_currency = data["fee_currency"]
         @asset_symbol = data["asset_symbol"]
@@ -35,6 +35,15 @@ module Asher
         @sender_address = data["sender_address"]
         @receiver_address = data["receiver_address"]
         @created_at = Util.parse_time(data["created_at"])
+        # What actually arrived, in the crypto asset. Can differ from `amount`.
+        @received_amount = data["received_amount"]
+        # Naira per coin when converted: the quoted rate until sold, then
+        # the sale rate. nil if kept in crypto.
+        @conversion_rate = data["conversion_rate"]
+        # Naira value the payment was converted to.
+        @conversion_ngn = data["conversion_ngn"]
+        # Fee and VAT breakdown (FeeBreakdown). nil on older payments.
+        @fees = data["fees"] && FeeBreakdown.new(data["fees"])
       end
     end
   end

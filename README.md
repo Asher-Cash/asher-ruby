@@ -15,19 +15,13 @@ stdlib `OpenSSL`.
 Add this line to your application's Gemfile:
 
 ```ruby
-gem "asher"
+gem "asher", git: "https://github.com/Asher-Cash/asher-ruby.git"
 ```
 
 And then run:
 
 ```
 $ bundle install
-```
-
-Or install it yourself:
-
-```
-$ gem install asher
 ```
 
 ## Quickstart
