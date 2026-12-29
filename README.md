@@ -75,6 +75,7 @@ Every `create`/`send`-style (`POST`) method also accepts an `idempotency_key:` k
 | `payment_links` | `list(page:, limit:)` | `GET /v1/payment-links` | Returns `ListObject` of `Types::PaymentLink` |
 | `payment_links` | `list_auto_paging(limit:)` | — | `Enumerator` walking every page |
 | `payment_links` | `create(title:, amount:, ...)` | `POST /v1/payment-links` | Returns `Types::PaymentLink` |
+| `payment_links` | `update(id, title:, ...)` | `PUT /v1/payment-links/{id}` | Returns `Types::PaymentLink`. Fields left out are cleared |
 | `payment_links` | `deactivate(id)` | `PUT /v1/payment-links/{id}/deactivate` | Returns `Types::ActionResult` |
 | `invoices` | `list(page:, limit:, status:)` | `GET /v1/invoices` | Returns `ListObject` of `Types::Invoice` |
 | `invoices` | `list_auto_paging(limit:, status:)` | — | `Enumerator` walking every page |
@@ -87,6 +88,23 @@ Every `create`/`send`-style (`POST`) method also accepts an `idempotency_key:` k
 | `customers` | `list(page:, limit:, search:)` | `GET /v1/customers` | Returns `ListObject` of `Types::Customer` |
 | `customers` | `list_auto_paging(limit:, search:)` | — | `Enumerator` walking every page |
 | `customers` | `create(email:, name:, phone:, notes:)` | `POST /v1/customers` | Returns `Types::Customer` |
+| `customers` | `update(id, email:, name:, phone:, notes:)` | `PUT /v1/customers/{id}` | Returns `Types::Customer`. Fields left out are cleared |
+
+`payment_links.update` and `customers.update` replace the record: any field you leave out is
+cleared, so pass the current value of everything you want to keep. The one exception
+is a payment link's `product_id`, which stays as it is when you leave it out (`0` goes
+back to your default product). A link's amount, asset and currency can't be changed
+after it is created.
+
+```ruby
+client.customers.update(
+  customer.id,
+  email: customer.email,
+  name: customer.name,
+  phone: "+2348012345678",
+  notes: customer.notes
+)
+```
 
 ### Auto-pagination
 

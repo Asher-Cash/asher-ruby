@@ -65,6 +65,23 @@ module Asher
         Types::PaymentLink.new(response["payment_link"])
       end
 
+      # PUT /v1/payment-links/{id}
+      #
+      # Replaces the link's details: any field you leave out is cleared
+      # (leaving out expires_at removes the expiry), so pass the current value
+      # of everything you want to keep. The one exception is product_id: left
+      # out, the link keeps its product; 0 goes back to your default product.
+      # The amount, asset and currency can't be changed.
+      def update(id, title:, expires_at: nil, min_amount: nil, max_amount: nil, description: nil,
+                 redirect_url: nil, product_id: nil)
+        body = Util.compact(
+          title: title, expires_at: expires_at, min_amount: min_amount, max_amount: max_amount,
+          description: description, redirect_url: redirect_url, product_id: product_id
+        )
+        response = @http_client.request(method: :put, path: "/v1/payment-links/#{id}", body: body)
+        Types::PaymentLink.new(response["payment_link"])
+      end
+
       # PUT /v1/payment-links/{id}/deactivate
       # No resource payload — returns the {status, message} envelope.
       def deactivate(id)

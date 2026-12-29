@@ -41,6 +41,16 @@ module Asher
                                         idempotency_key: idempotency_key)
         Types::Customer.new(response["customer"])
       end
+
+      # PUT /v1/customers/{id}
+      #
+      # Replaces the customer's details: any field you leave out is cleared,
+      # so pass the current value of everything you want to keep.
+      def update(id, email:, name: nil, phone: nil, notes: nil)
+        body = Util.compact(email: email, name: name, phone: phone, notes: notes)
+        response = @http_client.request(method: :put, path: "/v1/customers/#{id}", body: body)
+        Types::Customer.new(response["customer"])
+      end
     end
   end
 end
