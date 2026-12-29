@@ -34,15 +34,20 @@ module Asher
       end
 
       # POST /v1/invoices (idempotent)
+      # `product_id` picks which of your products to show at checkout; omit
+      # it to use your default product. `currency` is optional: amounts are
+      # always in your account's currency, so if sent it must match it.
       def create(customer_name:, amount:, notes: nil, due_date: nil, asset_id: nil,
-                 customer_email: nil, idempotency_key: nil)
+                 customer_email: nil, currency: nil, product_id: nil, idempotency_key: nil)
         body = Util.compact(
           notes: notes,
           amount: amount,
           due_date: due_date,
           asset_id: asset_id,
           customer_name: customer_name,
-          customer_email: customer_email
+          customer_email: customer_email,
+          currency: currency,
+          product_id: product_id
         )
 
         response = @http_client.request(method: :post, path: "/v1/invoices", body: body,
@@ -54,14 +59,19 @@ module Asher
       # Only DRAFT invoices can be edited — the server returns a 400
       # (surfaced as Errors::InvalidRequestError) otherwise; the SDK
       # doesn't special-case this.
-      def update(id, customer_name:, amount:, notes: nil, due_date: nil, asset_id: nil, customer_email: nil)
+      # Omit `product_id` to keep the current product; 0 goes back to the
+      # default.
+      def update(id, customer_name:, amount:, notes: nil, due_date: nil, asset_id: nil,
+                 customer_email: nil, currency: nil, product_id: nil)
         body = Util.compact(
           notes: notes,
           amount: amount,
           due_date: due_date,
           asset_id: asset_id,
           customer_name: customer_name,
-          customer_email: customer_email
+          customer_email: customer_email,
+          currency: currency,
+          product_id: product_id
         )
 
         response = @http_client.request(method: :put, path: "/v1/invoices/#{id}", body: body)

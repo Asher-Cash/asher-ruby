@@ -9,7 +9,8 @@ module Asher
     # ("payment.succeeded" / "payment.failed" / "invoice.paid" carry a
     # transaction-shaped payload; "ping" carries just a "message" string).
     class Event
-      attr_reader :id, :type, :created, :data
+      # `livemode` is true for real payments, false for test mode.
+      attr_reader :id, :type, :created, :livemode, :data
 
       def initialize(payload)
         payload = Util.stringify_keys(payload)
@@ -17,6 +18,7 @@ module Asher
         @id = payload["id"]
         @type = payload["type"]
         @created = payload["created"]
+        @livemode = payload["livemode"]
         @data = payload["data"]
       end
     end

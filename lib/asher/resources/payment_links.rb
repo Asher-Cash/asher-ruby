@@ -37,11 +37,12 @@ module Asher
 
       # POST /v1/payment-links (idempotent)
       # `amount` may be omitted/nil for a merchant-sets-amount-at-checkout
-      # link.
+      # link. `product_id` picks which of your products to show at checkout;
+      # omit it to use your default product.
       def create(title:, amount: nil, asset_id: nil, currency: nil, expires_at: nil,
                  min_amount: nil, max_amount: nil, description: nil, redirect_url: nil,
                  is_fixed_amount: nil, is_single_use: nil, is_recurring: nil,
-                 idempotency_key: nil)
+                 product_id: nil, idempotency_key: nil)
         body = Util.compact(
           title: title,
           amount: amount,
@@ -54,7 +55,8 @@ module Asher
           redirect_url: redirect_url,
           is_fixed_amount: is_fixed_amount,
           is_single_use: is_single_use,
-          is_recurring: is_recurring
+          is_recurring: is_recurring,
+          product_id: product_id
         )
 
         response = @http_client.request(

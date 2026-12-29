@@ -6,7 +6,8 @@ module Asher
     # history.
     class Customer
       attr_reader :id, :email, :name, :phone, :notes, :total_spent,
-                  :transaction_count, :last_transaction_at, :created_at
+                  :transaction_count, :last_transaction_at, :created_at,
+                  :total_spent_local
 
       def initialize(data)
         data = Util.stringify_keys(data)
@@ -20,6 +21,8 @@ module Asher
         @transaction_count = data["transaction_count"]
         @last_transaction_at = Util.parse_time(data["last_transaction_at"])
         @created_at = Util.parse_time(data["created_at"])
+        # Total in your account's currency. nil when no payment has a local value.
+        @total_spent_local = data["total_spent_local"]
       end
     end
   end
